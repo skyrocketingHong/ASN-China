@@ -1,32 +1,23 @@
-<!--
- * @Author: Vincent Young
- * @Date: 2022-11-17 02:07:33
- * @LastEditors: Vincent Young
- * @LastEditTime: 2022-11-17 03:33:16
- * @FilePath: /ASN-China/README.md
- * @Telegram: https://t.me/missuo
- *
- * Copyright © 2022 by Vincent, All Rights Reserved.
--->
-
-<p align="center">
-  English | <a href="README_ZH.md">简体中文</a>
-</p>
+<p align="center">English · <a href="README_ZH.md">简体中文</a></p>
 
 <h1 align="center">ASN-China</h1>
 
-<p align="center">Plain-text routing lists for China and US ASNs, plus China IPv4 and IPv6 prefixes.</p>
+<p align="center">
+  Daily-updated plain-text routing rule lists for China and US ASNs and China IPv4/IPv6 CIDR prefixes.
+</p>
 
 <p align="center">
-  <a href="https://github.com/skyrocketingHong/ASN-China/actions/workflows/ci.yml"><img src="https://github.com/skyrocketingHong/ASN-China/actions/workflows/ci.yml/badge.svg?branch=main" alt="ASN and IP list update status"></a>
+  <a href="https://github.com/skyrocketingHong/ASN-China/actions/workflows/ci.yml"><img src="https://github.com/skyrocketingHong/ASN-China/actions/workflows/ci.yml/badge.svg?branch=main" alt="Update workflow status"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue" alt="MIT license"></a>
 </p>
 
-## Rule files
+ASN-China provides five plain-text routing lists ready for Mihomo and compatible proxy clients. GitHub Actions pulls upstream BGP and CIDR data every day and commits updates to this repository.
 
-Use the raw URLs to download the lists or configure a remote rule provider.
+## Rule Files
 
-| File | Entries | Raw URL |
+Download any list directly or point a remote rule provider at its raw URL:
+
+| File | Contents | Raw URL |
 | --- | --- | --- |
 | [`ASN.China.list`](ASN.China.list) | China ASN rules (`IP-ASN,<number>`) | [Raw](https://raw.githubusercontent.com/skyrocketingHong/ASN-China/main/ASN.China.list) |
 | [`ASN.US.list`](ASN.US.list) | US ASN rules (`IP-ASN,<number>`) | [Raw](https://raw.githubusercontent.com/skyrocketingHong/ASN-China/main/ASN.US.list) |
@@ -34,9 +25,9 @@ Use the raw URLs to download the lists or configure a remote rule provider.
 | [`IPv4.China.list`](IPv4.China.list) | China IPv4 CIDRs | [Raw](https://raw.githubusercontent.com/skyrocketingHong/ASN-China/main/IPv4.China.list) |
 | [`IPv6.China.list`](IPv6.China.list) | China IPv6 CIDRs | [Raw](https://raw.githubusercontent.com/skyrocketingHong/ASN-China/main/IPv6.China.list) |
 
-## Use in Mihomo
+## Quick Start (Mihomo)
 
-This example sends connections matching the China ASN or CIDR lists to `DIRECT`. Merge the entries into your existing `rule-providers` and `rules` sections, and place them before the catch-all `MATCH` rule.
+Add these entries to your `rule-providers` and `rules` sections, before the catch-all `MATCH` rule, to send matching China ASN and IP traffic to `DIRECT`:
 
 ```yaml
 rule-providers:
@@ -59,18 +50,17 @@ rules:
   - RULE-SET,cnip,DIRECT
 ```
 
-Keep `format: text` when switching lists. Use `behavior: classical` for either ASN list and `behavior: ipcidr` for any CIDR list. The example checks for updates every 86,400 seconds (24 hours). [Mihomo rule-provider documentation](https://wiki.metacubex.one/en/config/rule-providers/)
+When switching to another file, keep `format: text`, use `behavior: classical` for ASN lists, and use `behavior: ipcidr` for CIDR lists. `interval: 86400` checks for updates every 24 hours. See the [Mihomo rule-provider documentation](https://wiki.metacubex.one/en/config/rule-providers/) for additional options.
 
-## Data sources and updates
+## Data Sources and Schedule
 
-- `scripts/ASN_CN.py` and `scripts/ASN_US.py` generate the ASN rules from Hurricane Electric BGP Toolkit's country pages. [China](https://bgp.he.net/country/CN) · [United States](https://bgp.he.net/country/US)
-- `scripts/IP_CN.py` copies the upstream China CIDR lists for both address families and for each family individually. [cbuijs/ipasn](https://github.com/cbuijs/ipasn)
+- **ASN lists**: `scripts/ASN_CN.py` and `scripts/ASN_US.py` extract ASN entries from the Hurricane Electric BGP Toolkit pages for [China](https://bgp.he.net/country/CN) and the [United States](https://bgp.he.net/country/US).
+- **IP CIDR lists**: `scripts/IP_CN.py` syncs the combined, IPv4, and IPv6 China prefix lists from [cbuijs/ipasn](https://github.com/cbuijs/ipasn).
+- **Automated updates**: The [Update workflow](https://github.com/skyrocketingHong/ASN-China/actions/workflows/ci.yml) runs on a daily schedule at 00:00 CST (UTC+8, `16:00 UTC`), as well as on pushes and manual triggers, and commits any changes back to `main`.
 
-GitHub Actions schedules a daily refresh at 16:00 UTC (00:00 China Standard Time). The workflow also runs on pushes and manual dispatch and commits generated changes to the repository. [Workflow runs](https://github.com/skyrocketingHong/ASN-China/actions/workflows/ci.yml)
+## Local Generation
 
-## Regenerate locally
-
-Use a Python 3.13 environment, matching the workflow. Run the commands from the repository root. The scripts fetch upstream data and overwrite the five list files.
+Requires Python 3.13 (matching the workflow). Run from the repository root to fetch upstream data and overwrite all five list files:
 
 ```bash
 python -m pip install requests lxml
@@ -79,15 +69,22 @@ python scripts/ASN_CN.py
 python scripts/ASN_US.py
 ```
 
-## Credits and license
+## Project Structure
 
-Vincent Young created the original ASN-China project. [Author](https://github.com/missuo) · [Upstream repository](https://github.com/missuo/ASN-China)
+| Path | Description |
+| --- | --- |
+| `ASN.China.list`, `ASN.US.list` | Generated China and US ASN rule lists |
+| `IP.China.list`, `IPv4.China.list`, `IPv6.China.list` | Synced China IPv4/IPv6 CIDR lists |
+| `scripts/` | Python scripts that fetch upstream data and write the five list files |
+| `.github/workflows/ci.yml` | Scheduled daily update and auto-commit workflow |
 
-The upstream project records its author's ASN and the historical name change. [AS206729](https://bgp.he.net/AS206729) · [Upstream commit](https://github.com/missuo/ASN-China/commit/4345acd8e146c99d56792977d88ed1d6417c9e22)
+## Sources and License
 
-The project code is available under the [MIT License](LICENSE).
+Originally created by [Vincent Young](https://github.com/missuo) in [missuo/ASN-China](https://github.com/missuo/ASN-China). The upstream repository also notes the author's ASN ([AS206729](https://bgp.he.net/AS206729)) and its [historical rename commit](https://github.com/missuo/ASN-China/commit/4345acd8e146c99d56792977d88ed1d6417c9e22).
 
-## AI-assisted development
+Licensed under the [MIT License](LICENSE).
+
+## AI-Assisted Development
 
 This project was developed with assistance from generative AI.
 
